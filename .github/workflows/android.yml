@@ -1,4 +1,3 @@
-
 name: Build SmartFill APK
 
 on:
@@ -16,34 +15,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract ZIP
+      - name: Extract project
         run: |
-          unzip -o "SmartFill-ready-source(1).zip" -d .
-          test -f settings.gradle.kts
-          test -f app/build.gradle.kts
-          test -f app/src/main/AndroidManifest.xml
+          unzip -o "SmartFill-ready-source(1).zip" -d project
+          test -f project/SmartFill/settings.gradle.kts
+          test -f project/SmartFill/app/build.gradle.kts
+          test -f project/SmartFill/app/src/main/AndroidManifest.xml
 
-      - name: Install Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Build APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon -p project/SmartFill assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SmartFill-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: project/SmartFill/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
